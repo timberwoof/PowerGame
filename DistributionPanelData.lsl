@@ -151,7 +151,7 @@ integer unsorted(integer i) {
 }
 
 list_known_sources(integer ingroup) {
-    string status = "Known Power Sources: capacity, distance";
+    string status = "Known Power Sources List: capacity, distance";
     if (num_known_sources > 0) {
         sort_known_sources();
         integer source_num;
@@ -304,7 +304,7 @@ handle_disconnect_ack(string source_key) {
 }
 
 list_sources(integer ingroup) {
-    string status =  "Power Sources:";
+    string status =  "Power Sources List:";
     integer source_num;
     integer source_rate;
     integer source_capacity;
@@ -318,14 +318,15 @@ list_sources(integer ingroup) {
             total_capacity = total_capacity + source_capacity; 
             status = status + "\n" + 
                 (string)source_num + " " + 
-                get_source_name(source_num) + ": " + 
                 engFormat(source_rate)+"/" + 
-                engFormat(source_capacity);
+                engFormat(source_capacity) +
+                get_source_name(source_num);
         }
-        status = status + "\n----------\n" + 
-                "Total rate/capacity: " + 
-                engFormat(total_rate)+"/" + 
-                engFormat(total_capacity);
+        sayDebug(INFO, status);
+        status = "Power Sources Sum:\n----------\n" + 
+                engFormat(total_rate)+"/" + engFormat(total_capacity) + 
+                " Total rate/capacity"; 
+
     } else {
         status = status + "\nNo Power Sources Connected.";
     }
@@ -502,7 +503,7 @@ handle_disconnect_req(string objectKey) {
 
 list_drains(integer ingroup) {
     string status;
-    integer clump_size = 10;
+    integer clump_size = 9;
     integer drain_clump;
     integer drain_num;
     integer drain_rate;
@@ -512,25 +513,24 @@ list_drains(integer ingroup) {
     integer drain_demand; 
     integer total_demand = 0;
     if (num_drains > 0) {
-        // Drains can be a lot, so list them in clumps of 10. 
+        // Drains can be a lot, so list them in clumps of clump_size. 
         for (drain_clump = 1; drain_clump <= num_drains; drain_clump = drain_clump + clump_size) {
             string status = "Power Drains List:";
-            integer limit = drain_clump + clump_size;
+            integer limit = drain_clump + clump_size -1;
             if (limit > num_drains) {
                 limit = num_drains;
             }
             for (drain_num = drain_clump; drain_num <= limit; drain_num = drain_num + 1) {
-            
-            drain_rate = get_drain_rate(drain_num);
-            drain_demand = get_drain_demand(drain_num);
-            drain_switch = get_drain_switch(drain_num);
-            total_drain = total_drain + drain_rate*drain_switch;
-            total_demand = total_demand + drain_demand;
-            status = status + "\n" + (string)drain_num + 
-                " " + OnOffButton(drain_switch) + 
-                " " + engFormat(drain_rate*drain_switch) + 
-                "/" + engFormat(drain_demand) +
-                " " + get_drain_name(drain_num);
+                drain_rate = get_drain_rate(drain_num);
+                drain_demand = get_drain_demand(drain_num);
+                drain_switch = get_drain_switch(drain_num);
+                total_drain = total_drain + drain_rate*drain_switch;
+                total_demand = total_demand + drain_demand;
+                status = status + "\n" + (string)drain_num + 
+                    " " + OnOffButton(drain_switch) + 
+                    " " + engFormat(drain_rate*drain_switch) + 
+                    "/" + engFormat(drain_demand) +
+                    " " + get_drain_name(drain_num);
             }
             sayDebug(INFO, status);
         }
